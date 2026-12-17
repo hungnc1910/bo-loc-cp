@@ -3,7 +3,7 @@ Dùng: python3 run.py [thư_mục_dữ_liệu]
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import wyckoff, report
+import wyckoff, report, analyst
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "data")
@@ -13,6 +13,15 @@ for step in ("fetch_prices.py", "fetch_ratios.py", "screen.py"):
                    stdout=subprocess.DEVNULL)
 
 R = json.load(open(os.path.join(D, "results.json")))
+try:
+    AN = analyst.fetch(sorted({r["ticker"] for r in R["ab"] + R.get("wyk_a", [])}))
+except Exception:
+    AN = {}
+
+
+def upside(r):
+    a = AN.get(r["ticker"])
+    return a["target"] / r["tech"]["close"] - 1 if a else None
 NAME = {"giam_dai": "giảm dài", "day_hop_le": "đáy hợp lệ", "dao_chieu": "đảo chiều",
         "tich_luy_tren_MA50": "tích lũy trên MA50", "ve_vung_mua": "về vùng mua",
         "giu_day": "giữ đáy", "can_cung": "cạn cung"}
@@ -51,6 +60,9 @@ def line(r):
         s += f" -> vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
     else:
         s += " - " + note(r)
+    a = AN.get(r["ticker"])
+    if a:
+        s += f" | Vietcap: {a['rating']}, mục tiêu {a['target']:,.0f} ({upside(r):+.0%}, {a['asof']})"
     w = t.get("wyckoff")
     s += f" | Wyckoff: {'✅ ' if w and w['buy'] else ''}{wyckoff.label(w)}"
     return s
@@ -71,7 +83,9 @@ def row(r):
     t, w = r["tech"], r["tech"].get("wyckoff")
     return dict(tk=r["ticker"], ind=r["nganh"], price=t["close"], ma50=t["dist_ma50"], pe=r["pe"],
                 pe_m=r["pe_nganh"], pb=r["pb"], pb_m=r["pb_nganh"],
-                pe5=r.get("pe_5y"), pb5=r.get("pb_5y"), vs=r.get("re_so_voi", ""), roe=r["roe_avg3"], de=r["debt_eq"],
+                pe5=r.get("pe_5y"), pb5=r.get("pb_5y"), vs=r.get("re_so_voi", ""),
+                rt=(AN.get(r["ticker"]) or {}).get("rating"), tp=(AN.get(r["ticker"]) or {}).get("target"),
+                rtd=(AN.get(r["ticker"]) or {}).get("asof"), up=upside(r), roe=r["roe_avg3"], de=r["debt_eq"],
                 bank=r["icb"] == "8300", tech=r["tech_score"], tok=t["tech_pass"],
                 wbuy=bool(w and w["buy"]), wy=wyckoff.label(w),
                 note=(f"Vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
