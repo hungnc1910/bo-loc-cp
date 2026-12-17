@@ -3,7 +3,7 @@ Dùng: python3 run.py [thư_mục_dữ_liệu]
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import wyckoff
+import wyckoff, report
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "data")
@@ -43,7 +43,7 @@ def line(r):
     t = r["tech"]
     ok = t["tech_pass"]
     s = (f"{r['ticker']} ({r['nganh']}) {t['close']:,.0f} | MA50 {t['dist_ma50']:+.1%}"
-         f" | P/E {r['pe']:.1f}/{r['pe_nganh']:.1f} | ROE {r['roe_avg3']:.0%}"
+         f" | P/E {r['pe']:.1f}/{r['pe_nganh']:.1f} | P/B {r['pb']:.2f}/{r['pb_nganh']:.2f} | ROE {r['roe_avg3']:.0%}"
          f" | Kỹ thuật: {'ĐẠT' if ok else 'Chưa đạt'} ({r['tech_score']}/7)")
     if ok:
         s += f" -> vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
@@ -65,4 +65,17 @@ if R.get("wyk_a"):
     for r in R["wyk_a"]:
         print(f"- {r['ticker']} ({r['nganh']}) {r['tech']['close']:,.0f} | P/E {r['pe'] or 0:.1f}/{r['pe_nganh'] or 0:.1f} | {wyckoff.label(r['tech']['wyckoff'])}")
 print("\n✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây), cần xem lại biểu đồ trước khi quyết định.")
+def row(r):
+    t, w = r["tech"], r["tech"].get("wyckoff")
+    return dict(tk=r["ticker"], ind=r["nganh"], price=t["close"], ma50=t["dist_ma50"], pe=r["pe"],
+                pe_m=r["pe_nganh"], pb=r["pb"], pb_m=r["pb_nganh"], roe=r["roe_avg3"], de=r["debt_eq"],
+                bank=r["icb"] == "8300", tech=r["tech_score"], tok=t["tech_pass"],
+                wbuy=bool(w and w["buy"]), wy=wyckoff.label(w),
+                note=(f"Vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
+                      if t["tech_pass"] else note(r)))
+
+
+report.write(os.path.join(D, "report.html"),
+             dict(date=R["last_date"], all=c["all"], AB=c["AB"], final=c["final"]),
+             [row(r) for r in ab], [row(r) for r in R.get("wyk_a", [])])
 print("\nTín hiệu sàng lọc, không phải khuyến nghị đầu tư.")
