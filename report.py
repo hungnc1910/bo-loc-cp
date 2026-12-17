@@ -51,6 +51,8 @@ td small{display:block;color:var(--mut);font-size:12px}
 .tag.y{background:var(--ok);color:#fff}.tag.no{background:var(--row);color:var(--mut)}
 .wy{min-width:220px}.note{min-width:200px;color:var(--mut)}
 .tick{color:var(--ok);font-weight:700}
+.nw{min-width:300px;font-size:13px}.ni{margin:2px 0}.ni span,.mut{color:var(--mut)}.ns{display:block;margin-bottom:2px}
+.st{margin:0 0 6px;padding:6px 8px;border-left:3px solid var(--acc);background:var(--row);font-size:13px}
 h2{font-size:24px;margin:34px 0 10px}
 .foot{color:var(--mut);font-size:13px;margin-top:22px}
 </style>
@@ -70,7 +72,7 @@ h2{font-size:24px;margin:34px 0 10px}
 <h2>Đạt cơ bản, chưa đạt định giá nhưng có ✅ Wyckoff</h2>
 <div class="scroll"><table><thead><tr><th>Mã</th><th>Giá</th><th>P/E / ngành</th><th>P/B / ngành</th><th>Wyckoff</th></tr></thead><tbody id="xb"></tbody></table></div>
 </section>
-<p class="foot">P/E, P/B ngành là trung vị nhóm ngành ICB cấp 2; 5N là trung vị 5 năm của chính mã. Qua lớp định giá khi rẻ hơn ngành, hoặc cả P/E và P/B thấp hơn mức 5 năm. Số xanh: thấp hơn mức so sánh. Upside Vietcap = giá mục tiêu của Vietcap so với giá hiện tại, kèm khuyến nghị và ngày ra báo cáo; mã không có báo cáo để trống. ✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây), cần xem lại biểu đồ. Dữ liệu: Vietcap. Tín hiệu sàng lọc, không phải khuyến nghị đầu tư.</p>
+<p class="foot">P/E, P/B ngành là trung vị nhóm ngành ICB cấp 2; 5N là trung vị 5 năm của chính mã. Qua lớp định giá khi rẻ hơn ngành, hoặc cả P/E và P/B thấp hơn mức 5 năm. Số xanh: thấp hơn mức so sánh. Upside Vietcap = giá mục tiêu của Vietcap so với giá hiện tại, kèm khuyến nghị và ngày ra báo cáo; mã không có báo cáo để trống. Tin 30 ngày: tiêu đề công bố thông tin và giao dịch nội bộ, gắn nhãn tự động theo từ khóa (⚠️ pháp lý, 🔴 tiêu cực, 🟢 tích cực, 📌 sự kiện), chỉ để biết cần đọc kỹ mã nào. Đoạn viền hồng là tóm tắt câu chuyện do Claude viết cho các mã nổi bật. ✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây), cần xem lại biểu đồ. Dữ liệu: Vietcap. Tín hiệu sàng lọc, không phải khuyến nghị đầu tư.</p>
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
@@ -84,12 +86,14 @@ document.getElementById('ttl').textContent=D.final>0?`${D.final} mã đạt đ�
 document.getElementById('sub').textContent=`Bộ lọc cổ phiếu VN · dữ liệu phiên ${D.date} · quét ${D.all} mã`;
 const tickN=D.rows.filter(r=>r.wbuy).length;
 document.getElementById('kpi').innerHTML=[[D.AB,'đạt cơ bản + định giá'],[D.final,'đạt cả kỹ thuật',D.final>0],[tickN,'có ✅ Wyckoff',tickN>0]].map(([v,l,h])=>`<div><b class="${h?'hot':''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-const C=[['tk','Mã'],['price','Giá'],['ma50','vs MA50'],['pe','P/E'],['pe_m','P/E ngành'],['pb','P/B'],['pb_m','P/B ngành'],['pe5','P/E 5N'],['pb5','P/B 5N'],['vs','Rẻ so với'],['up','Upside Vietcap'],['roe','ROE 3N'],['de','Nợ vay/VCSH'],['tech','Kỹ thuật'],['wbuy','Wyckoff'],['note','Ghi chú']];
+const C=[['tk','Mã'],['price','Giá'],['ma50','vs MA50'],['pe','P/E'],['pe_m','P/E ngành'],['pb','P/B'],['pb_m','P/B ngành'],['pe5','P/E 5N'],['pb5','P/B 5N'],['vs','Rẻ so với'],['up','Upside Vietcap'],['roe','ROE 3N'],['de','Nợ vay/VCSH'],['tech','Kỹ thuật'],['wbuy','Wyckoff'],['note','Ghi chú'],['nwn','Tin 30 ngày']];
 const hd=document.getElementById('hd');
 hd.innerHTML=C.map(([k,l])=>`<th><button data-k="${k}">${esc(l)}</button></th>`).join('');
-for(const r of D.rows){r.pe_disc=r.pe&&r.pe_m?r.pe/r.pe_m:null;r.pb_disc=r.pb&&r.pb_m?r.pb/r.pb_m:null;r.pe_hist=r.pe&&r.pe5?r.pe/r.pe5:null}
+const IC={phap_ly:'⚠️',xau:'🔴',tot:'🟢',su_kien:'📌'};
+const nsum=r=>{const c=r.nwc||{};const t=Object.keys(IC).filter(k=>c[k]).map(k=>IC[k]+c[k]).join(' ');return t?`<b class="ns">${t}</b>`:''};
+for(const r of D.rows){r.nwn=(r.nwc&&r.nwc.phap_ly?100:0)+(r.nw||[]).length;r.pe_disc=r.pe&&r.pe_m?r.pe/r.pe_m:null;r.pb_disc=r.pb&&r.pb_m?r.pb/r.pb_m:null;r.pe_hist=r.pe&&r.pe5?r.pe/r.pe5:null}
 let key='tech',asc=false;
-const desc={tech:true,wbuy:true,roe:true,up:true};
+const desc={tech:true,wbuy:true,roe:true,up:true,nwn:true};
 function val(r,k){const v=r[k];return v==null?null:(typeof v==='boolean'?+v:v)}
 function render(){
  const rows=[...D.rows].sort((a,b)=>{const x=val(a,key),y=val(b,key);if(x==null)return 1;if(y==null)return -1;const c=typeof x==='string'?x.localeCompare(y):x-y;return asc?c:-c});
@@ -103,7 +107,8 @@ function render(){
 <td class="n">${f1(r.roe*100,0)}%</td><td class="n">${r.bank?'NH':f1(r.de,2)}</td>
 <td><span class="tag ${r.tok?'y':'no'}">${r.tok?'Đạt':'Chưa đạt'} ${esc(r.tech)}/7</span></td>
 <td class="wy">${r.wbuy?'<span class="tick">✅ </span>':''}${esc(r.wy)}</td>
-<td class="note">${esc(r.note)}</td></tr>`).join('');
+<td class="note">${esc(r.note)}</td>
+<td class="nw">${r.story?`<p class="st">${esc(r.story)}</p>`:''}${nsum(r)}${(r.nw||[]).map(i=>`<div class="ni">${(i.tags||[]).map(k=>IC[k]).join('')} <span>${esc(i.d.slice(5).split('-').reverse().join('/'))}</span> ${esc(i.title)}</div>`).join('')||'<span class="mut">Không có tin</span>'}</td></tr>`).join('');
  hd.querySelectorAll('button').forEach(b=>{if(b.dataset.k===key)b.dataset.dir=asc?'▲':'▼';else delete b.dataset.dir});
  document.querySelectorAll('.bar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key));
 }

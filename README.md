@@ -37,3 +37,11 @@ Mã được đánh dấu ✅ khi thỏa một trong hai trường hợp:
 - Giai đoạn C có Spring trong 10 phiên gần nhất và giá vẫn giữ trên nền.
 
 Báo cáo cũng liệt kê riêng các mã đạt lớp cơ bản, chưa đạt định giá nhưng có ✅.
+
+**Tin tức (30 ngày) và giao dịch nội bộ (60 ngày)**
+Script `news.py` lấy tiêu đề tin cho các mã có trong báo cáo, rồi tự gắn nhãn theo từ khóa: ⚠️ pháp lý, 🔴 tiêu cực, 🟢 tích cực, 📌 sự kiện. Nhãn chỉ để biết cần đọc kỹ mã nào, không dùng để kết luận.
+
+Script còn ghi file `data/highlights.json` gồm tối đa 3 mã nổi bật trong ngày. Lần chạy theo lịch sẽ:
+1. Đọc file `highlights.json`.
+2. Viết tóm tắt "câu chuyện" cho các mã đó vào `data/stories.json`.
+3. Chạy `python3 run.py <thư_mục_dữ_liệu> --render-only` để đưa phần tóm tắt vào `report.html`.
