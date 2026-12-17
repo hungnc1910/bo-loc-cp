@@ -14,6 +14,7 @@ Chạy bằng lệnh: `pip install requests numpy && python3 run.py`. Kết qu�
 **B. Định giá**
 - P/E thấp hơn trung vị ngành (phân ngành ICB cấp 2).
 - P/B thấp hơn trung vị ngành, hoặc P/B÷ROE thấp hơn trung vị ngành.
+- HOẶC: cả P/E và P/B đều thấp hơn trung vị 5 năm (20 quý) của chính mã đó.
 
 **C. Mô hình giá**
 - Giảm từ 25% trở lên so với đỉnh, MA50 dốc xuống.

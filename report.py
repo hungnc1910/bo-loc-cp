@@ -62,13 +62,14 @@ h2{font-size:24px;margin:34px 0 10px}
 <button data-k="pb">P/B thấp</button>
 <button data-k="pe_disc">Rẻ hơn ngành (P/E)</button>
 <button data-k="pb_disc">Rẻ hơn ngành (P/B)</button>
+<button data-k="pe_hist">Rẻ hơn 5 năm (P/E)</button>
 </div>
 <div class="scroll"><table id="t"><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
 <section id="xs" hidden>
 <h2>Đạt cơ bản, chưa đạt định giá nhưng có ✅ Wyckoff</h2>
 <div class="scroll"><table><thead><tr><th>Mã</th><th>Giá</th><th>P/E / ngành</th><th>P/B / ngành</th><th>Wyckoff</th></tr></thead><tbody id="xb"></tbody></table></div>
 </section>
-<p class="foot">P/E, P/B ngành là trung vị nhóm ngành ICB cấp 2. Số xanh: thấp hơn ngành. ✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây), cần xem lại biểu đồ. Dữ liệu: Vietcap. Tín hiệu sàng lọc, không phải khuyến nghị đầu tư.</p>
+<p class="foot">P/E, P/B ngành là trung vị nhóm ngành ICB cấp 2; 5N là trung vị 5 năm của chính mã. Qua lớp định giá khi rẻ hơn ngành, hoặc cả P/E và P/B thấp hơn mức 5 năm. Số xanh: thấp hơn mức so sánh. ✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây), cần xem lại biểu đồ. Dữ liệu: Vietcap. Tín hiệu sàng lọc, không phải khuyến nghị đầu tư.</p>
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
@@ -82,10 +83,10 @@ document.getElementById('ttl').textContent=D.final>0?`${D.final} mã đạt đ�
 document.getElementById('sub').textContent=`Bộ lọc cổ phiếu VN · dữ liệu phiên ${D.date} · quét ${D.all} mã`;
 const tickN=D.rows.filter(r=>r.wbuy).length;
 document.getElementById('kpi').innerHTML=[[D.AB,'đạt cơ bản + định giá'],[D.final,'đạt cả kỹ thuật',D.final>0],[tickN,'có ✅ Wyckoff',tickN>0]].map(([v,l,h])=>`<div><b class="${h?'hot':''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-const C=[['tk','Mã'],['price','Giá'],['ma50','vs MA50'],['pe','P/E'],['pe_m','P/E ngành'],['pb','P/B'],['pb_m','P/B ngành'],['roe','ROE 3N'],['de','Nợ vay/VCSH'],['tech','Kỹ thuật'],['wbuy','Wyckoff'],['note','Ghi chú']];
+const C=[['tk','Mã'],['price','Giá'],['ma50','vs MA50'],['pe','P/E'],['pe_m','P/E ngành'],['pb','P/B'],['pb_m','P/B ngành'],['pe5','P/E 5N'],['pb5','P/B 5N'],['vs','Rẻ so với'],['roe','ROE 3N'],['de','Nợ vay/VCSH'],['tech','Kỹ thuật'],['wbuy','Wyckoff'],['note','Ghi chú']];
 const hd=document.getElementById('hd');
 hd.innerHTML=C.map(([k,l])=>`<th><button data-k="${k}">${esc(l)}</button></th>`).join('');
-for(const r of D.rows){r.pe_disc=r.pe&&r.pe_m?r.pe/r.pe_m:null;r.pb_disc=r.pb&&r.pb_m?r.pb/r.pb_m:null}
+for(const r of D.rows){r.pe_disc=r.pe&&r.pe_m?r.pe/r.pe_m:null;r.pb_disc=r.pb&&r.pb_m?r.pb/r.pb_m:null;r.pe_hist=r.pe&&r.pe5?r.pe/r.pe5:null}
 let key='tech',asc=false;
 const desc={tech:true,wbuy:true,roe:true};
 function val(r,k){const v=r[k];return v==null?null:(typeof v==='boolean'?+v:v)}
@@ -96,6 +97,7 @@ function render(){
 <td class="n">${f0(r.price)}</td><td class="n">${pct(r.ma50)}</td>
 <td class="n ${r.pe&&r.pe_m&&r.pe<r.pe_m?'cheap':''}">${f1(r.pe)}</td><td class="n">${f1(r.pe_m)}</td>
 <td class="n ${r.pb&&r.pb_m&&r.pb<r.pb_m?'cheap':''}">${f1(r.pb,2)}</td><td class="n">${f1(r.pb_m,2)}</td>
+<td class="n ${r.pe&&r.pe5&&r.pe<r.pe5?'cheap':''}">${f1(r.pe5)}</td><td class="n ${r.pb&&r.pb5&&r.pb<r.pb5?'cheap':''}">${f1(r.pb5,2)}</td><td>${esc(r.vs)}</td>
 <td class="n">${f1(r.roe*100,0)}%</td><td class="n">${r.bank?'NH':f1(r.de,2)}</td>
 <td><span class="tag ${r.tok?'y':'no'}">${r.tok?'Đạt':'Chưa đạt'} ${esc(r.tech)}/7</span></td>
 <td class="wy">${r.wbuy?'<span class="tick">✅ </span>':''}${esc(r.wy)}</td>

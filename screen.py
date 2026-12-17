@@ -123,7 +123,13 @@ def fundamentals(t, p, rows):
     q4 = [r for r in rows if int(r["quarter"]) == 4][-5:]
     roe_hist = [r.get("roe") or 0 for r in rows[-12:]]
     pcf_q4 = [r.get("priceToCashFlow") or 0 for r in q4[-3:]]
-    return dict(cap=cap, pe=pe, pb=pb, roe=last.get("roe") or 0,
+    # Mức định giá quen thuộc của chính mã: trung vị P/E, P/B 20 quý trước (5 năm), bỏ quý hiện tại
+    hist = rows[-21:-1]
+    pes5 = [r["pe"] for r in hist if r.get("pe") and 0 < r["pe"] < 100]
+    pbs5 = [r["pb"] for r in hist if r.get("pb") and 0 < r["pb"] < 20]
+    return dict(cap=cap, pe=pe, pb=pb,
+                pe_5y=float(np.median(pes5)) if len(pes5) >= 8 else None,
+                pb_5y=float(np.median(pbs5)) if len(pbs5) >= 8 else None, roe=last.get("roe") or 0,
                 roe_avg3=float(np.mean(roe_hist)) if roe_hist else 0,
                 debt_eq=last.get("debtPerEquity") or 0, liab_eq=last.get("debtToEquity") or 0,
                 profit_years=sum(1 for r in q4 if (r.get("roe") or 0) > 0), years=len(q4),
@@ -176,14 +182,20 @@ for r in res.values():
         "pb_duoi_nganh": bool((r["pb"] and pb_m and r["pb"] < pb_m)
                               or (r["pbroe"] and pbroe_m and r["pbroe"] < pbroe_m)),
     }
+    # Hoặc rẻ hơn chính mình: P/E và P/B đều thấp hơn trung vị 5 năm của mã đó
+    B["re_hon_lich_su"] = bool(r["pe"] and r["pe_5y"] and r["pb"] and r["pb_5y"]
+                               and r["pe"] < r["pe_5y"] and r["pb"] < r["pb_5y"])
+    nganh_ok = B["pe_duoi_nganh"] and B["pb_duoi_nganh"]
+    r["re_so_voi"] = ("Ngành + lịch sử 5N" if nganh_ok and B["re_hon_lich_su"] else
+                      "Ngành" if nganh_ok else "Lịch sử 5N" if B["re_hon_lich_su"] else "")
     r["A"], r["B"] = A, B
-    r["A_pass"], r["B_pass"] = all(A.values()), all(B.values())
+    r["A_pass"], r["B_pass"] = all(A.values()), bool(nganh_ok or B["re_hon_lich_su"])
     tc = r["tech"]["checks"]
     r["tech_score"] = sum(tc.values())
     # Điểm xếp hạng: ưu tiên gần MA50, cạn cung, ROE cao, chiết khấu định giá
     if r["A_pass"] and r["B_pass"]:
         t = r["tech"]
-        disc = (1 - r["pe"] / pe_m) + (1 - r["pbroe"] / pbroe_m if r["pbroe"] and pbroe_m else 0)
+        disc = ((1 - r["pe"] / pe_m) if pe_m else 0) + (1 - r["pbroe"] / pbroe_m if r["pbroe"] and pbroe_m else 0)
         r["score"] = round(r["tech_score"] * 10 + 20 * min(r["roe_avg3"], 0.4)
                            + 10 * disc - 50 * abs(t["dist_ma50"] - 0.01)
                            + (5 * (1 - t["dry"]) if t["dry"] == t["dry"] else 0), 1)

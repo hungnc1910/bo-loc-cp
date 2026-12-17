@@ -43,7 +43,9 @@ def line(r):
     t = r["tech"]
     ok = t["tech_pass"]
     s = (f"{r['ticker']} ({r['nganh']}) {t['close']:,.0f} | MA50 {t['dist_ma50']:+.1%}"
-         f" | P/E {r['pe']:.1f}/{r['pe_nganh']:.1f} | P/B {r['pb']:.2f}/{r['pb_nganh']:.2f} | ROE {r['roe_avg3']:.0%}"
+         f" | P/E {r['pe']:.1f} (ngành {r['pe_nganh'] or 0:.1f}, 5N {r['pe_5y'] or 0:.1f})"
+         f" | P/B {r['pb']:.2f} (ngành {r['pb_nganh'] or 0:.2f}, 5N {r['pb_5y'] or 0:.2f})"
+         f" | Rẻ so với: {r['re_so_voi']} | ROE {r['roe_avg3']:.0%}"
          f" | Kỹ thuật: {'ĐẠT' if ok else 'Chưa đạt'} ({r['tech_score']}/7)")
     if ok:
         s += f" -> vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
@@ -68,7 +70,8 @@ print("\n✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây),
 def row(r):
     t, w = r["tech"], r["tech"].get("wyckoff")
     return dict(tk=r["ticker"], ind=r["nganh"], price=t["close"], ma50=t["dist_ma50"], pe=r["pe"],
-                pe_m=r["pe_nganh"], pb=r["pb"], pb_m=r["pb_nganh"], roe=r["roe_avg3"], de=r["debt_eq"],
+                pe_m=r["pe_nganh"], pb=r["pb"], pb_m=r["pb_nganh"],
+                pe5=r.get("pe_5y"), pb5=r.get("pb_5y"), vs=r.get("re_so_voi", ""), roe=r["roe_avg3"], de=r["debt_eq"],
                 bank=r["icb"] == "8300", tech=r["tech_score"], tok=t["tech_pass"],
                 wbuy=bool(w and w["buy"]), wy=wyckoff.label(w),
                 note=(f"Vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
