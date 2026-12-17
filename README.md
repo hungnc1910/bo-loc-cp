@@ -27,3 +27,12 @@ Chạy bằng lệnh: `pip install requests numpy && python3 run.py`. Kết qu�
 Các ngưỡng chỉnh ở đầu file `screen.py`.
 
 Đây là công cụ sàng lọc, không phải khuyến nghị đầu tư.
+
+**Cột Wyckoff (chỉ là gợi ý)**
+Bộ dò ghi giai đoạn A–E hiện tại và sự kiện gần nhất: SC, AR, ST, Spring, SOS, LPS, SOW, hấp thụ. Logic nằm trong file `wyckoff.py`.
+
+Mã được đánh dấu ✅ khi thỏa một trong hai trường hợp:
+- Giai đoạn D có điểm LPS: giá đang chỉnh về cạnh trên nền cũ hoặc về MA50, khối lượng thấp, trong vòng 60 phiên kể từ cú bứt lên (SOS) đầu tiên, và MA50 không dốc xuống mạnh.
+- Giai đoạn C có Spring trong 10 phiên gần nhất và giá vẫn giữ trên nền.
+
+Báo cáo cũng liệt kê riêng các mã đạt lớp cơ bản, chưa đạt định giá nhưng có ✅.

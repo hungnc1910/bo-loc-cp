@@ -4,6 +4,7 @@ Dùng: python3 screen.py <thư_mục_dữ_liệu>  -> ghi results.json
 """
 import json, sys, datetime as dt
 import numpy as np
+import wyckoff
 
 D = sys.argv[1] if len(sys.argv) > 1 else "data"
 syms = {x["symbol"]: x for x in json.load(open(f"{D}/symbols.json"))}
@@ -138,6 +139,7 @@ for t, p in prices.items():
     if not p.get("c") or len(p["c"]) < 200: continue
     f = fundamentals(t, p, ratios.get(t, []))
     tech = technical(p, info.get("board"))
+    if tech: tech["wyckoff"] = wyckoff.detect(p)
     if not f or not tech: continue
     res[t] = dict(ticker=t, board=info.get("board"), icb=icb, nganh=ICB.get(icb, icb),
                   ten=info.get("organShortName") or info.get("organName"), **f, tech=tech)
@@ -192,6 +194,8 @@ for r in res.values():
 
 final = sorted([r for r in out if r["A_pass"] and r["B_pass"] and r["tech"]["tech_pass"]],
                key=lambda r: -r["score"])
+wyk = sorted([r for r in out if r["A_pass"] and not r["B_pass"] and (r["tech"].get("wyckoff") or {}).get("buy")],
+             key=lambda r: r["ticker"])
 watch = sorted([r for r in out if r["A_pass"] and r["B_pass"] and not r["tech"]["tech_pass"]
                 and r["tech_score"] >= 5], key=lambda r: -r["score"])
 json.dump(dict(generated=dt.datetime.now(VN).isoformat(timespec="minutes"),
@@ -200,7 +204,7 @@ json.dump(dict(generated=dt.datetime.now(VN).isoformat(timespec="minutes"),
                            AB=sum(r["A_pass"] and r["B_pass"] for r in out),
                            final=len(final), watch=len(watch)),
                medians={k: list(v) for k, v in med.items()}, final=final, watch=watch,
-               ab=[r for r in out if r["A_pass"] and r["B_pass"]]),
+               ab=[r for r in out if r["A_pass"] and r["B_pass"]], wyk_a=wyk),
           open(f"{D}/results.json", "w"), ensure_ascii=False, default=float)
 print(json.dumps(dict(all=len(out), A=sum(r["A_pass"] for r in out),
                       AB=sum(r["A_pass"] and r["B_pass"] for r in out),

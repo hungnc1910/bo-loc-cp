@@ -2,6 +2,8 @@
 Dùng: python3 run.py [thư_mục_dữ_liệu]
 """
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wyckoff
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "data")
@@ -47,6 +49,8 @@ def line(r):
         s += f" -> vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
     else:
         s += " - " + note(r)
+    w = t.get("wyckoff")
+    s += f" | Wyckoff: {'✅ ' if w and w['buy'] else ''}{wyckoff.label(w)}"
     return s
 
 
@@ -56,4 +60,9 @@ print(f"BỘ LỌC CỔ PHIẾU VN - dữ liệu phiên {R['last_date']}")
 print(f"Quét {c['all']} mã | đạt cơ bản + định giá: {c['AB']} | ĐẠT CẢ KỸ THUẬT: {c['final']}")
 print("\nCÁC MÃ ĐẠT CƠ BẢN + ĐỊNH GIÁ (chờ kỹ thuật):")
 print("\n".join("- " + line(r) for r in ab) or "- Không có")
+if R.get("wyk_a"):
+    print("\nĐẠT CƠ BẢN, CHƯA ĐẠT ĐỊNH GIÁ NHƯNG CÓ ✅ WYCKOFF:")
+    for r in R["wyk_a"]:
+        print(f"- {r['ticker']} ({r['nganh']}) {r['tech']['close']:,.0f} | P/E {r['pe'] or 0:.1f}/{r['pe_nganh'] or 0:.1f} | {wyckoff.label(r['tech']['wyckoff'])}")
+print("\n✅ Wyckoff = gợi ý cân nhắc mua (Spring hoặc LPS gần đây), cần xem lại biểu đồ trước khi quyết định.")
 print("\nTín hiệu sàng lọc, không phải khuyến nghị đầu tư.")
