@@ -5,9 +5,9 @@ Bộ lọc gồm 3 lớp, dùng dữ liệu của Vietcap (trading.vietcap.com.v
 Chạy bằng lệnh: `pip install requests numpy && python3 run.py`. Kết quả tóm tắt in ra màn hình, file chi tiết lưu tại `data/results.json`.
 
 **A. Cơ bản an toàn**
-- Không thuộc nhóm ngân hàng, bảo hiểm, chứng khoán.
+- Không thuộc nhóm bảo hiểm, chứng khoán. Ngân hàng được giữ lại.
 - Vốn hóa từ 1.000 tỷ trở lên, giá trị giao dịch trung bình 20 phiên từ 5 tỷ trở lên.
-- Nợ vay/VCSH dưới 0,5.
+- Nợ vay/VCSH dưới 0,5 (bỏ qua tiêu chí này với ngân hàng).
 - ROE trung bình 3 năm từ 15% trở lên, ROE hiện tại từ 10% trở lên.
 - Có lãi liên tục 3–5 năm, dòng tiền kinh doanh dương ít nhất 2/3 năm gần nhất.
 

@@ -17,7 +17,8 @@ ICB = {"0500": "Dầu khí", "1300": "Hóa chất", "1700": "Tài nguyên cơ b�
        "5300": "Bán lẻ", "5500": "Truyền thông", "5700": "Du lịch & giải trí", "6500": "Viễn thông",
        "7500": "Điện, nước & khí đốt", "8300": "Ngân hàng", "8500": "Bảo hiểm",
        "8600": "Bất động sản", "8700": "Dịch vụ tài chính", "9500": "Công nghệ thông tin"}
-EXCLUDE_ICB = {"8300", "8500", "8700"}   # ngân hàng, bảo hiểm, chứng khoán: chỉ số nợ không so sánh được
+EXCLUDE_ICB = {"8500", "8700"}   # bảo hiểm, chứng khoán: chỉ số nợ không so sánh được
+NO_DEBT_CHECK_ICB = {"8300"}     # ngân hàng: giữ lại nhưng bỏ qua tiêu chí nợ vay/VCSH
 
 # ---- Ngưỡng (chỉnh ở đây) ----
 MIN_CAP = 1_000e9          # vốn hóa >= 1.000 tỷ
@@ -161,7 +162,7 @@ for r in res.values():
         "khong_phai_tai_chinh": r["icb"] not in EXCLUDE_ICB,
         "von_hoa": r["cap"] >= MIN_CAP,
         "thanh_khoan": r["tech"]["value20"] >= MIN_VALUE20,
-        "it_no_vay": r["debt_eq"] < MAX_DEBT_EQ,
+        "it_no_vay": r["icb"] in NO_DEBT_CHECK_ICB or r["debt_eq"] < MAX_DEBT_EQ,
         "roe_3nam": r["roe_avg3"] >= MIN_ROE_AVG and r["roe"] >= MIN_ROE_NOW,
         "lai_lien_tuc": r["years"] >= 3 and r["profit_years"] == r["years"],
         "dong_tien_kd": r["ocf_n"] >= 2 and r["ocf_pos"] >= 2,
