@@ -1,0 +1,29 @@
+# Bộ lọc cổ phiếu Việt Nam
+
+Bộ lọc gồm 3 lớp, dùng dữ liệu của Vietcap (trading.vietcap.com.vn và iq.vietcap.com.vn).
+
+Chạy bằng lệnh: `pip install requests numpy && python3 run.py`. Kết quả tóm tắt in ra màn hình, file chi tiết lưu tại `data/results.json`.
+
+**A. Cơ bản an toàn**
+- Không thuộc nhóm ngân hàng, bảo hiểm, chứng khoán.
+- Vốn hóa từ 1.000 tỷ trở lên, giá trị giao dịch trung bình 20 phiên từ 5 tỷ trở lên.
+- Nợ vay/VCSH dưới 0,5.
+- ROE trung bình 3 năm từ 15% trở lên, ROE hiện tại từ 10% trở lên.
+- Có lãi liên tục 3–5 năm, dòng tiền kinh doanh dương ít nhất 2/3 năm gần nhất.
+
+**B. Định giá**
+- P/E thấp hơn trung vị ngành (phân ngành ICB cấp 2).
+- P/B thấp hơn trung vị ngành, hoặc P/B÷ROE thấp hơn trung vị ngành.
+
+**C. Mô hình giá**
+- Giảm từ 25% trở lên so với đỉnh, MA50 dốc xuống.
+- Tạo đáy cách hiện tại 15–150 phiên.
+- Đảo chiều: vượt MA50 với khối lượng từ 1,5 lần trung bình 20 phiên trở lên, MA10 cắt lên MA50, hồi từ đáy 15% trở lên.
+- Tích lũy: ít nhất 60% số phiên kể từ cú vượt đóng cửa trên MA50.
+- Về vùng mua: giá cách MA50 trong khoảng −3% đến +5%, thấp hơn đỉnh hồi từ 5% trở lên.
+- Giữ đáy: giá cao hơn đáy từ 8% trở lên, MA50 không còn dốc xuống.
+- Cạn cung: khối lượng trung bình 10 phiên gần nhất dưới 0,9 lần khối lượng nhịp tăng.
+
+Các ngưỡng chỉnh ở đầu file `screen.py`.
+
+Đây là công cụ sàng lọc, không phải khuyến nghị đầu tư.
