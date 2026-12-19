@@ -86,7 +86,7 @@ document.getElementById('ttl').textContent=D.final>0?`${D.final} mã đạt đ�
 document.getElementById('sub').textContent=`Bộ lọc cổ phiếu VN · dữ liệu phiên ${D.date} · quét ${D.all} mã`;
 const tickN=D.rows.filter(r=>r.wbuy).length;
 document.getElementById('kpi').innerHTML=[[D.AB,'đạt cơ bản + định giá'],[D.final,'đạt cả kỹ thuật',D.final>0],[tickN,'có ✅ Wyckoff',tickN>0]].map(([v,l,h])=>`<div><b class="${h?'hot':''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-const C=[['tk','Mã'],['price','Giá'],['ma50','vs MA50'],['pe','P/E'],['pe_m','P/E ngành'],['pb','P/B'],['pb_m','P/B ngành'],['pe5','P/E 5N'],['pb5','P/B 5N'],['vs','Rẻ so với'],['up','Upside Vietcap'],['roe','ROE 3N'],['de','Nợ vay/VCSH'],['tech','Kỹ thuật'],['wbuy','Wyckoff'],['note','Ghi chú'],['nwn','Tin 30 ngày']];
+const C=[['tk','Mã'],['price','Giá'],['pe','P/E'],['pe_m','P/E ngành'],['pb','P/B'],['pb_m','P/B ngành'],['pe5','P/E 5N'],['pb5','P/B 5N'],['up','Upside Vietcap'],['roe','ROE 3N'],['tech','Kỹ thuật'],['wbuy','Wyckoff'],['note','Ghi chú'],['nwn','Tin 30 ngày']];
 const hd=document.getElementById('hd');
 hd.innerHTML=C.map(([k,l])=>`<th><button data-k="${k}">${esc(l)}</button></th>`).join('');
 const IC={phap_ly:'⚠️',xau:'🔴',tot:'🟢',su_kien:'📌'};
@@ -99,12 +99,12 @@ function render(){
  const rows=[...D.rows].sort((a,b)=>{const x=val(a,key),y=val(b,key);if(x==null)return 1;if(y==null)return -1;const c=typeof x==='string'?x.localeCompare(y):x-y;return asc?c:-c});
  document.getElementById('tb').innerHTML=rows.map(r=>`<tr>
 <td><b>${esc(r.tk)}</b><small>${esc(r.ind)}</small></td>
-<td class="n">${f0(r.price)}</td><td class="n">${pct(r.ma50)}</td>
+<td class="n">${f0(r.price)}</td>
 <td class="n ${r.pe&&r.pe_m&&r.pe<r.pe_m?'cheap':''}">${f1(r.pe)}</td><td class="n">${f1(r.pe_m)}</td>
 <td class="n ${r.pb&&r.pb_m&&r.pb<r.pb_m?'cheap':''}">${f1(r.pb,2)}</td><td class="n">${f1(r.pb_m,2)}</td>
-<td class="n ${r.pe&&r.pe5&&r.pe<r.pe5?'cheap':''}">${f1(r.pe5)}</td><td class="n ${r.pb&&r.pb5&&r.pb<r.pb5?'cheap':''}">${f1(r.pb5,2)}</td><td>${esc(r.vs)}</td>
+<td class="n ${r.pe&&r.pe5&&r.pe<r.pe5?'cheap':''}">${f1(r.pe5)}</td><td class="n ${r.pb&&r.pb5&&r.pb<r.pb5?'cheap':''}">${f1(r.pb5,2)}</td>
 <td class="n">${r.up==null?'–':`<b class="${r.up>0?'cheap':''}">${pct(r.up)}</b><small>${esc(r.rt)} · MT ${f0(r.tp)}<br>${esc(r.rtd)}</small>`}</td>
-<td class="n">${f1(r.roe*100,0)}%</td><td class="n">${r.bank?'NH':f1(r.de,2)}</td>
+<td class="n">${f1(r.roe*100,0)}%</td>
 <td><span class="tag ${r.tok?'y':'no'}">${r.tok?'Đạt':'Chưa đạt'} ${esc(r.tech)}/7</span></td>
 <td class="wy">${r.wbuy?'<span class="tick">✅ </span>':''}${esc(r.wy)}</td>
 <td class="note">${esc(r.note)}</td>
