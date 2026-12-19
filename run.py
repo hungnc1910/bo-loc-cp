@@ -118,7 +118,7 @@ def row(r):
                 rtd=(AN.get(r["ticker"]) or {}).get("asof"), up=upside(r), roe=r["roe_avg3"], de=r["debt_eq"],
                 bank=r["icb"] == "8300", tech=r["tech_score"], tok=t["tech_pass"],
                 wbuy=bool(w and w["buy"]), wy=wyckoff.label(w),
-                nw=(NW.get(r["ticker"]) or {}).get("items", [])[:4], nwc=(NW.get(r["ticker"]) or {}).get("counts", {}),
+                nw=(NW.get(r["ticker"]) or {}).get("items", []), nwc=(NW.get(r["ticker"]) or {}).get("counts", {}),
                 story=ST.get(r["ticker"]),
                 note=(f"Vùng mua {t['buy_lo']:,.0f}-{t['buy_hi']:,.0f}, cắt lỗ {t['stop']:,.0f}"
                       if t["tech_pass"] else note(r)))
